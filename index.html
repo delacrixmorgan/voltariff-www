@@ -10,16 +10,21 @@
   <meta name="color-scheme" content="light dark">
   <script>
     (function () {
-      var t;
+      var t, l;
       try { t = localStorage.getItem('voltariff:theme'); } catch (e) {}
       if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = t;
       document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0b0d12' : '#f4f4ef';
+      l = new URLSearchParams(location.search).get('lang');
+      if (l !== 'en' && l !== 'nl') try { l = localStorage.getItem('voltariff:lang'); } catch (e) {}
+      if (l !== 'en' && l !== 'nl') l = /^nl\b/i.test(navigator.language || '') ? 'nl' : 'en';
+      document.documentElement.lang = l;
     })();
   </script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Voltariff">
   <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="nl_NL">
   <meta property="og:url" content="https://delacrixmorgan.github.io/voltariff-www/">
   <meta property="og:title" content="Voltariff – when is electricity cheap?">
   <meta property="og:description" content="Live easyEnergy dynamic electricity tariff in the Netherlands: price now and the cheapest upcoming quarter-hour.">
@@ -39,7 +44,7 @@
     "description": "Live easyEnergy dynamic electricity price in the Netherlands: the all-in price per kWh right now, the cheapest upcoming quarter-hour, and every price for today and tomorrow.",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Any",
-    "inLanguage": "en",
+    "inLanguage": ["en", "nl"],
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
     "image": "https://delacrixmorgan.github.io/voltariff-www/og-image.png"
@@ -50,15 +55,19 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#timeline">Skip to timeline</a>
+  <a class="skip" href="#timeline" data-i18n="skip">Skip to timeline</a>
 
   <header class="top wrap">
-    <a class="brand" href="./" aria-label="Voltariff home">
+    <a class="brand" href="./" aria-label="Voltariff home" data-i18n-aria="brandHome">
       <svg viewBox="0 0 24 24" aria-hidden="true" class="brand-mark"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
       <span>Voltariff</span>
     </a>
     <div class="top-right">
       <p class="status" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Loading prices…</span></p>
+      <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language" data-i18n-aria="language">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button>
+        <button type="button" data-lang="nl" lang="nl" aria-pressed="false" aria-label="Nederlands">NL</button>
+      </div>
       <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch to dark mode">
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -69,38 +78,38 @@
   <main>
     <section class="hero wrap" aria-labelledby="headline">
       <h1 id="headline" class="headline reveal r1">
-        Electricity is <span class="tag" id="headline-tier" data-tier="">…</span> right now.
+        <span data-i18n="headPre">Electricity is </span><span class="tag" id="headline-tier" data-tier="">…</span><span data-i18n="headPost"> right now.</span>
       </h1>
-      <p class="lede reveal r2">Live <strong>dynamic electricity tariff</strong> (<span lang="nl">dynamische stroomprijs</span>) for <strong>easyEnergy</strong> customers in the <strong>Netherlands</strong>. See today’s and tomorrow’s price per quarter-hour, and when power is cheapest.</p>
+      <p class="lede reveal r2" data-i18n="lede">Live <strong>dynamic electricity tariff</strong> (<span lang="nl">dynamische stroomprijs</span>) for <strong>easyEnergy</strong> customers in the <strong>Netherlands</strong>. See today’s and tomorrow’s price per quarter-hour, and when power is cheapest.</p>
 
       <div class="stats" id="stats" aria-live="polite" aria-busy="true">
         <article class="stat stat-now reveal r2">
-          <h2 class="stat-label">Now</h2>
+          <h2 class="stat-label" data-i18n="now">Now</h2>
           <p class="stat-when" id="now-when">&nbsp;</p>
           <p class="stat-price"><span class="num" id="now-price">––</span><span class="unit">ct / kWh</span></p>
           <p class="stat-sub" id="now-sub">&nbsp;</p>
-          <button type="button" class="link-btn" id="now-btn" disabled>Show on timeline <span aria-hidden="true">→</span></button>
+          <button type="button" class="link-btn" id="now-btn" disabled data-i18n="showOnTimeline">Show on timeline <span aria-hidden="true">→</span></button>
         </article>
         <article class="stat stat-low reveal r3">
-          <h2 class="stat-label">Lowest</h2>
+          <h2 class="stat-label" data-i18n="lowest">Lowest</h2>
           <p class="stat-when" id="low-when">&nbsp;</p>
           <p class="stat-price"><span class="num" id="low-price">––</span><span class="unit">ct / kWh</span></p>
           <p class="stat-sub" id="low-sub">&nbsp;</p>
-          <button type="button" class="link-btn" id="low-btn" disabled>Show on timeline <span aria-hidden="true">→</span></button>
+          <button type="button" class="link-btn" id="low-btn" disabled data-i18n="showOnTimeline">Show on timeline <span aria-hidden="true">→</span></button>
         </article>
       </div>
-      <p class="stats-note reveal r3">All-in price per kWh: market price + energy tax + supplier surcharge, incl. 21% VAT. <a href="#about-title">How it works</a></p>
+      <p class="stats-note reveal r3" data-i18n="statsNote">All-in price per kWh: market price + energy tax + supplier surcharge, incl. 21% VAT. <a href="#about-title">How it works</a></p>
 
       <div class="error" id="error" hidden>
-        <p>Couldn’t load prices. Check your connection and try again.</p>
-        <button type="button" class="btn" id="retry">Retry</button>
+        <p data-i18n="loadError">Couldn’t load prices. Check your connection and try again.</p>
+        <button type="button" class="btn" id="retry" data-i18n="retry">Retry</button>
       </div>
     </section>
 
     <section class="timeline-section reveal r4" id="timeline" aria-labelledby="timeline-title" tabindex="-1">
       <div class="wrap">
-        <h2 id="timeline-title" class="section-title">Timeline</h2>
-        <p class="hint">Swipe or scroll sideways. Tap a bar, or use the arrow keys, to see its price.</p>
+        <h2 id="timeline-title" class="section-title" data-i18n="timeline">Timeline</h2>
+        <p class="hint" data-i18n="hint">Swipe or scroll sideways. Tap a bar, or use the arrow keys, to see its price.</p>
 
         <div class="card" id="card" aria-hidden="true">
           <div>
@@ -112,24 +121,24 @@
       </div>
 
       <div class="scroller" id="scroller">
-        <div class="track" id="track" role="toolbar" aria-label="Quarter-hour electricity prices" aria-orientation="horizontal">
+        <div class="track" id="track" role="toolbar" aria-label="Quarter-hour electricity prices" data-i18n-aria="trackLabel" aria-orientation="horizontal">
           <div class="skeleton" aria-hidden="true"></div>
         </div>
       </div>
 
       <div class="wrap">
-        <ul class="legend" id="legend" aria-label="Price levels">
-          <li><span class="sw" data-tier="cheap" aria-hidden="true"></span>Cheap <span id="lg-cheap"></span></li>
-          <li><span class="sw" data-tier="average" aria-hidden="true"></span>Average</li>
-          <li><span class="sw" data-tier="expensive" aria-hidden="true"></span>Expensive <span id="lg-exp"></span></li>
+        <ul class="legend" id="legend" aria-label="Price levels" data-i18n-aria="priceLevels">
+          <li><span class="sw" data-tier="cheap" aria-hidden="true"></span><span data-i18n="tierCheap">Cheap</span> <span id="lg-cheap"></span></li>
+          <li><span class="sw" data-tier="average" aria-hidden="true"></span><span data-i18n="tierAverage">Average</span></li>
+          <li><span class="sw" data-tier="expensive" aria-hidden="true"></span><span data-i18n="tierExpensive">Expensive</span> <span id="lg-exp"></span></li>
         </ul>
 
         <details class="table-wrap" id="table-details">
-          <summary>All prices as a table</summary>
+          <summary data-i18n="tableSummary">All prices as a table</summary>
           <div class="table-scroll">
             <table>
-              <caption class="sr-only">Electricity price per quarter-hour, all-in: incl. VAT, energy tax and supplier fee</caption>
-              <thead><tr><th scope="col">Day</th><th scope="col">Time</th><th scope="col">ct / kWh</th><th scope="col">Level</th></tr></thead>
+              <caption class="sr-only" data-i18n="tableCaption">Electricity price per quarter-hour, all-in: incl. VAT, energy tax and supplier fee</caption>
+              <thead><tr><th scope="col" data-i18n="colDay">Day</th><th scope="col" data-i18n="colTime">Time</th><th scope="col">ct / kWh</th><th scope="col" data-i18n="colLevel">Level</th></tr></thead>
               <tbody id="table-body"></tbody>
             </table>
           </div>
@@ -138,38 +147,38 @@
     </section>
 
     <section class="about wrap" aria-labelledby="about-title">
-      <h2 id="about-title" class="section-title">How it works</h2>
+      <h2 id="about-title" class="section-title" data-i18n="howItWorks">How it works</h2>
       <div class="about-grid">
         <div>
-          <h3>Every quarter-hour</h3>
-          <p>Dynamic contracts follow the day-ahead power exchange. The price changes every 15 minutes, set by an auction the day before.</p>
+          <h3 data-i18n="aQuarterTitle">Every quarter-hour</h3>
+          <p data-i18n="aQuarterBody">Dynamic contracts follow the day-ahead power exchange. The price changes every 15 minutes, set by an auction the day before.</p>
         </div>
         <div>
-          <h3>Tomorrow at ~14:00</h3>
-          <p>Tomorrow’s prices are usually published early afternoon, so you can plan about 12–36 hours ahead. Run the dishwasher or charge the car when it’s cheap.</p>
+          <h3 data-i18n="aTomorrowTitle">Tomorrow at ~14:00</h3>
+          <p data-i18n="aTomorrowBody">Tomorrow’s prices are usually published early afternoon, so you can plan about 12–36 hours ahead. Run the dishwasher or charge the car when it’s cheap.</p>
         </div>
         <div>
-          <h3>All-in price per kWh</h3>
-          <p>Every price on this page is what you actually pay per kWh used, <strong>all incl. 21% VAT</strong>:</p>
+          <h3 data-i18n="aAllInTitle">All-in price per kWh</h3>
+          <p data-i18n="aAllInBody">Every price on this page is what you actually pay per kWh used, <strong>all incl. 21% VAT</strong>:</p>
           <ul class="breakdown" id="breakdown" aria-live="off">
-            <li><span>Market price</span><span id="bd-market">–</span></li>
-            <li><span>Energy tax</span><span id="bd-tax">–</span></li>
-            <li><span>Supplier surcharge</span><span id="bd-fee">–</span></li>
+            <li><span data-i18n="bdMarket">Market price</span><span id="bd-market">–</span></li>
+            <li><span data-i18n="bdTax">Energy tax</span><span id="bd-tax">–</span></li>
+            <li><span data-i18n="bdFee">Supplier surcharge</span><span id="bd-fee">–</span></li>
             <li class="total"><span>All-in <span id="bd-when"></span></span><span id="bd-total">–</span></li>
           </ul>
-          <p class="note">Only the market price changes every quarter-hour. Energy tax and the surcharge are fixed per kWh.</p>
+          <p class="note" data-i18n="aAllInNote">Only the market price changes every quarter-hour. Energy tax and the surcharge are fixed per kWh.</p>
         </div>
         <div>
-          <h3>Fixed monthly costs</h3>
-          <p>Network costs and the supplier’s fixed delivery fee, minus the energy-tax credit (heffingskorting), are charged <strong>per day, whatever you use</strong>. They don’t change when you use electricity, so they aren’t part of the per-kWh price and don’t affect when it’s cheapest to switch things on. Check your contract for these amounts.</p>
+          <h3 data-i18n="aFixedTitle">Fixed monthly costs</h3>
+          <p data-i18n="aFixedBody">Network costs and the supplier’s fixed delivery fee, minus the energy-tax credit (heffingskorting), are charged <strong>per day, whatever you use</strong>. They don’t change when you use electricity, so they aren’t part of the per-kWh price and don’t affect when it’s cheapest to switch things on. Check your contract for these amounts.</p>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="foot wrap">
-    <p><strong>Voltariff is unofficial</strong> and not affiliated with easyEnergy. Price data comes from easyEnergy’s public price graph and may change or be unavailable without notice. Not financial advice.</p>
-    <p>Times in Europe/Amsterdam. <a href="https://github.com/delacrixmorgan/voltariff-www">Source on GitHub</a></p>
+    <p data-i18n="footDisclaimer"><strong>Voltariff is unofficial</strong> and not affiliated with easyEnergy. Price data comes from easyEnergy’s public price graph and may change or be unavailable without notice. Not financial advice.</p>
+    <p data-i18n="footMeta">Times in Europe/Amsterdam. <a href="https://github.com/delacrixmorgan/voltariff-www">Source on GitHub</a></p>
   </footer>
   <script data-goatcounter="https://delacrixmorgan.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>

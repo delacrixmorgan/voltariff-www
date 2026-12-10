@@ -15,19 +15,108 @@
   const clockOffset = Number.isNaN(fixedNow) ? 0 : fixedNow - Date.now();
   const now = () => Date.now() + clockOffset;
 
+  /* ---------- i18n (English page text lives in index.html; Dutch here) ---------- */
+  const LANG_KEY = 'voltariff:lang';
+  const STR = {
+    en: {
+      title: document.title,
+      description: document.querySelector('meta[name="description"]').content,
+      today: 'Today', tomorrow: 'Tomorrow', yesterday: 'Yesterday',
+      tier: { cheap: 'cheap', average: 'average', expensive: 'expensive' },
+      inMin: (m) => `in ${m} min`,
+      inH: (h, r) => (r ? `in ${h} h ${r} min` : `in ${h} h`),
+      slotLabel: (day, wd, from, to, c, tier, neg) => `${day}, ${wd} ${from} to ${to}, ${c} cents per kWh, ${tier}${neg ? ', negative price' : ''}`,
+      nowPrefix: 'Now: ',
+      tomorrowPending: 'Tomorrow’s prices are usually published around 14:00.',
+      noPriceYet: 'No price for this moment yet',
+      thatsNow: 'that’s now',
+      loading: 'Loading prices…', noData: 'No data', offline: 'Offline', live: 'Live',
+      lastUpdated: 'Prices last updated',
+      bdNow: 'now',
+      themeToDark: 'Switch to dark mode', themeToLight: 'Switch to light mode',
+    },
+    nl: {
+      title: 'Dynamische stroomprijs easyEnergy vandaag & morgen – Voltariff',
+      description: 'Actuele dynamische stroomprijs van easyEnergy: de all-in prijs per kWh op dit moment, het goedkoopste komende kwartier en alle prijzen voor vandaag en morgen.',
+      today: 'Vandaag', tomorrow: 'Morgen', yesterday: 'Gisteren',
+      tier: { cheap: 'goedkoop', average: 'gemiddeld', expensive: 'duur' },
+      inMin: (m) => `over ${m} min`,
+      inH: (h, r) => (r ? `over ${h} u ${r} min` : `over ${h} u`),
+      slotLabel: (day, wd, from, to, c, tier, neg) => `${day}, ${wd} ${from} tot ${to}, ${c} cent per kWh, ${tier}${neg ? ', negatieve prijs' : ''}`,
+      nowPrefix: 'Nu: ',
+      tomorrowPending: 'De prijzen voor morgen verschijnen meestal rond 14:00.',
+      noPriceYet: 'Nog geen prijs voor dit moment',
+      thatsNow: 'dat is nu',
+      loading: 'Prijzen laden…', noData: 'Geen gegevens', offline: 'Offline', live: 'Live',
+      lastUpdated: 'Prijzen bijgewerkt op',
+      bdNow: 'nu',
+      themeToDark: 'Donkere modus aanzetten', themeToLight: 'Lichte modus aanzetten',
+      // Static page text, keyed by data-i18n / data-i18n-aria in index.html.
+      page: {
+        skip: 'Naar de tijdlijn',
+        brandHome: 'Voltariff startpagina',
+        language: 'Taal',
+        headPre: 'Stroom is nu ',
+        headPost: '.',
+        lede: 'Actuele <strong>dynamische stroomprijs</strong> voor klanten van <strong>easyEnergy</strong> in <strong>Nederland</strong>. Bekijk de prijs per kwartier voor vandaag en morgen, en wanneer stroom het goedkoopst is.',
+        now: 'Nu',
+        lowest: 'Laagste',
+        showOnTimeline: 'Toon op tijdlijn <span aria-hidden="true">→</span>',
+        statsNote: 'All-in prijs per kWh: marktprijs + energiebelasting + opslag leverancier, incl. 21% btw. <a href="#about-title">Zo werkt het</a>',
+        loadError: 'Kon de prijzen niet laden. Controleer je verbinding en probeer het opnieuw.',
+        retry: 'Opnieuw proberen',
+        timeline: 'Tijdlijn',
+        hint: 'Swipe of scroll opzij. Tik op een balk, of gebruik de pijltjestoetsen, om de prijs te zien.',
+        trackLabel: 'Stroomprijzen per kwartier',
+        priceLevels: 'Prijsniveaus',
+        tierCheap: 'Goedkoop',
+        tierAverage: 'Gemiddeld',
+        tierExpensive: 'Duur',
+        tableSummary: 'Alle prijzen als tabel',
+        tableCaption: 'Stroomprijs per kwartier, all-in: incl. btw, energiebelasting en opslag leverancier',
+        colDay: 'Dag',
+        colTime: 'Tijd',
+        colLevel: 'Niveau',
+        howItWorks: 'Zo werkt het',
+        aQuarterTitle: 'Elk kwartier',
+        aQuarterBody: 'Dynamische contracten volgen de day-aheadmarkt van de stroombeurs. De prijs verandert elke 15 minuten en wordt de dag ervoor via een veiling vastgesteld.',
+        aTomorrowTitle: 'Morgen rond 14:00',
+        aTomorrowBody: 'De prijzen voor morgen verschijnen meestal begin van de middag, zodat je zo’n 12–36 uur vooruit kunt plannen. Zet de vaatwasser aan of laad de auto op als het goedkoop is.',
+        aAllInTitle: 'All-in prijs per kWh',
+        aAllInBody: 'Elke prijs op deze pagina is wat je echt betaalt per verbruikte kWh, <strong>alles incl. 21% btw</strong>:',
+        bdMarket: 'Marktprijs',
+        bdTax: 'Energiebelasting',
+        bdFee: 'Opslag leverancier',
+        aAllInNote: 'Alleen de marktprijs verandert elk kwartier. Energiebelasting en de opslag zijn vast per kWh.',
+        aFixedTitle: 'Vaste maandelijkse kosten',
+        aFixedBody: 'Netbeheerkosten en de vaste leveringskosten van de leverancier, min de heffingskorting, worden <strong>per dag in rekening gebracht, hoeveel je ook verbruikt</strong>. Ze veranderen niet als je stroom gebruikt, dus ze horen niet bij de prijs per kWh en hebben geen invloed op wanneer je iets het goedkoopst aanzet. Kijk in je contract voor deze bedragen.',
+        footDisclaimer: '<strong>Voltariff is onofficieel</strong> en niet verbonden aan easyEnergy. De prijsgegevens komen uit de openbare prijsgrafiek van easyEnergy en kunnen zonder aankondiging wijzigen of onbeschikbaar zijn. Geen financieel advies.',
+        footMeta: 'Tijden in Europe/Amsterdam. <a href="https://github.com/delacrixmorgan/voltariff-www">Broncode op GitHub</a>',
+      },
+    },
+  };
+  let lang = document.documentElement.lang === 'nl' ? 'nl' : 'en';
+  let T = STR[lang];
+  const locale = () => (lang === 'nl' ? 'nl-NL' : 'en-GB');
+
   /* ---------- Europe/Amsterdam time helpers ---------- */
   const partsFmt = new Intl.DateTimeFormat('en-GB', {
     timeZone: TZ, hourCycle: 'h23', weekday: 'short',
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', second: '2-digit',
   });
-  const longDayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'long' });
-  const stampFmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  let longDayFmt, shortDayFmt, stampFmt;
+  function makeFormatters() {
+    longDayFmt = new Intl.DateTimeFormat(locale(), { timeZone: TZ, weekday: 'long' });
+    shortDayFmt = new Intl.DateTimeFormat(locale(), { timeZone: TZ, weekday: 'short' });
+    stampFmt = new Intl.DateTimeFormat(locale(), { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  }
+  makeFormatters();
 
   function parts(ms) {
     const o = {};
     for (const p of partsFmt.formatToParts(ms)) o[p.type] = p.value;
-    return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, s: +o.second, wd: o.weekday };
+    return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, s: +o.second, wd: shortDayFmt.format(ms) };
   }
   const pad = (n) => String(n).padStart(2, '0');
   const hm = (p) => `${pad(p.h)}:${pad(p.mi)}`;
@@ -156,26 +245,26 @@
     el.bdTax.textContent = ct1(tax);
     el.bdFee.textContent = ct1(fee);
     el.bdTotal.textContent = ct1(total);
-    el.bdWhen.textContent = s ? `(now, ${s.range})` : '';
+    el.bdWhen.textContent = s ? `(${T.bdNow}, ${s.range})` : '';
   }
 
   const cents = (v) => { const r = Math.round(v * 100); return r < 0 ? `−${-r}` : String(r); };
+  const tierName = (t) => T.tier[t];
   const tierOf = (v) => (v <= state.q1 ? 'cheap' : v > state.q2 ? 'expensive' : 'average');
   function quantile(sorted, q) {
     const pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
     return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
   }
   function relDay(key, short) {
-    if (key === state.todayKey) return 'Today';
-    if (key === shiftDay(state.todayKey, 1)) return 'Tomorrow';
-    if (key === shiftDay(state.todayKey, -1)) return 'Yesterday';
+    if (key === state.todayKey) return T.today;
+    if (key === shiftDay(state.todayKey, 1)) return T.tomorrow;
+    if (key === shiftDay(state.todayKey, -1)) return T.yesterday;
     return short;
   }
   function until(ms) {
     const m = Math.max(0, Math.round((ms - now()) / MIN));
-    if (m < 60) return `in ${m} min`;
-    const h = Math.floor(m / 60), r = m % 60;
-    return r ? `in ${h} h ${r} min` : `in ${h} h`;
+    if (m < 60) return T.inMin(m);
+    return T.inH(Math.floor(m / 60), m % 60);
   }
   const tomorrowMissing = () => !state.slots.length || state.slots[state.slots.length - 1].end < state.windowEnd;
 
@@ -210,7 +299,7 @@
       s.tier = tierOf(s.price);
       s.day = relDay(key, p.wd);
       s.range = `${hm(p)} – ${hm(pe)}`;
-      s.label = `${s.day}, ${longDayFmt.format(s.start)} ${hm(p)} to ${hm(pe)}, ${cents(s.price)} cents per kWh, ${s.tier}${s.price < 0 ? ', negative price' : ''}`;
+      s.label = T.slotLabel(s.day, longDayFmt.format(s.start), hm(p), hm(pe), cents(s.price), tierName(s.tier), s.price < 0);
 
       const col = document.createElement('div');
       col.className = 'col';
@@ -248,7 +337,7 @@
       frag.append(col);
 
       const tr = document.createElement('tr');
-      for (const v of [s.day, s.range, cents(s.price), s.tier]) {
+      for (const v of [s.day, s.range, cents(s.price), tierName(s.tier)]) {
         const td = document.createElement('td');
         td.textContent = v;
         tr.append(td);
@@ -260,7 +349,7 @@
     if (tomorrowMissing()) {
       const ph = document.createElement('div');
       ph.className = 'placeholder';
-      ph.textContent = 'Tomorrow’s prices are usually published around 14:00.';
+      ph.textContent = T.tomorrowPending;
       frag.append(ph);
     }
     el.track.replaceChildren(frag);
@@ -291,7 +380,7 @@
     cols.forEach((c, i) => c.classList.toggle('past', slots[i].end <= t));
     if (ni !== state.nowIdx) {
       if (cols[state.nowIdx]) { cols[state.nowIdx].classList.remove('now'); cols[state.nowIdx].firstChild.setAttribute('aria-label', slots[state.nowIdx].label); }
-      if (cols[ni]) { cols[ni].classList.add('now'); cols[ni].firstChild.setAttribute('aria-label', `Now: ${slots[ni].label}`); }
+      if (cols[ni]) { cols[ni].classList.add('now'); cols[ni].firstChild.setAttribute('aria-label', `${T.nowPrefix}${slots[ni].label}`); }
       [...el.tbody.children].forEach((r, i) => r.classList.toggle('now-row', i === ni));
     }
     state.nowIdx = ni;
@@ -302,13 +391,13 @@
     if (ni >= 0) {
       const s = slots[ni];
       el.nowPrice.textContent = cents(s.price);
-      el.nowSub.textContent = `${s.range} · ${s.tier}`;
-      el.headTier.textContent = s.tier;
+      el.nowSub.textContent = `${s.range} · ${tierName(s.tier)}`;
+      el.headTier.textContent = tierName(s.tier);
       el.headTier.dataset.tier = s.tier;
       el.nowBtn.disabled = false;
     } else {
       el.nowPrice.textContent = '––';
-      el.nowSub.textContent = slots.length ? 'No price for this moment yet' : '\u00a0';
+      el.nowSub.textContent = slots.length ? T.noPriceYet : '\u00a0';
       el.headTier.textContent = '…';
       el.headTier.dataset.tier = '';
       el.nowBtn.disabled = true;
@@ -316,8 +405,8 @@
     if (li >= 0) {
       const s = slots[li], p = parts(s.start);
       el.lowPrice.textContent = cents(s.price);
-      el.lowWhen.textContent = li === ni ? `${p.wd} ${hm(p)} · that’s now` : `${p.wd} ${hm(p)} · ${until(s.start)}`;
-      el.lowSub.textContent = `${s.range} · ${s.tier}`;
+      el.lowWhen.textContent = li === ni ? `${p.wd} ${hm(p)} · ${T.thatsNow}` : `${p.wd} ${hm(p)} · ${until(s.start)}`;
+      el.lowSub.textContent = `${s.range} · ${tierName(s.tier)}`;
       el.lowBtn.disabled = false;
     } else {
       el.lowPrice.textContent = '––';
@@ -350,7 +439,7 @@
     el.cardDay.textContent = s.day;
     el.cardTime.textContent = s.range;
     el.cardPrice.textContent = cents(s.price);
-    el.cardTier.textContent = s.tier;
+    el.cardTier.textContent = tierName(s.tier);
     el.cardTier.dataset.tier = s.tier;
     if (focus) bar.focus({ preventScroll: true });
     if (scroll) scrollToCol(i, scroll);
@@ -409,14 +498,14 @@
   /* ---------- Loading & refresh ---------- */
   function updateStatus() {
     let st, txt;
-    if (state.loading && !state.slots.length) { st = 'loading'; txt = 'Loading prices…'; }
-    else if (!state.slots.length) { st = 'stale'; txt = 'No data'; }
+    if (state.loading && !state.slots.length) { st = 'loading'; txt = T.loading; }
+    else if (!state.slots.length) { st = 'stale'; txt = T.noData; }
     else if (state.stale) {
       st = 'stale';
-      txt = `Offline · ${dayKey(state.fetchedAt) === dayKey(now()) ? hm(parts(state.fetchedAt)) : stampFmt.format(state.fetchedAt)}`;
+      txt = `${T.offline} · ${dayKey(state.fetchedAt) === dayKey(now()) ? hm(parts(state.fetchedAt)) : stampFmt.format(state.fetchedAt)}`;
     }
-    else { st = 'live'; txt = `Live · ${hm(parts(state.fetchedAt))}`; }
-    el.status.title = state.slots.length ? `Prices last updated ${stampFmt.format(state.fetchedAt)}` : '';
+    else { st = 'live'; txt = `${T.live} · ${hm(parts(state.fetchedAt))}`; }
+    el.status.title = state.slots.length ? `${T.lastUpdated} ${stampFmt.format(state.fetchedAt)}` : '';
     el.status.dataset.state = st;
     if (el.statusText.textContent !== txt) el.statusText.textContent = txt;
   }
@@ -472,7 +561,7 @@
   function setTheme(t, save) {
     document.documentElement.dataset.theme = t;
     themeMeta.content = t === 'dark' ? '#0b0d12' : '#f4f4ef';
-    themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    themeBtn.setAttribute('aria-label', t === 'dark' ? T.themeToLight : T.themeToDark);
     themeBtn.title = themeBtn.getAttribute('aria-label');
     if (save) try { localStorage.setItem(THEME_KEY, t); } catch (_) { /* private mode */ }
   }
@@ -483,6 +572,29 @@
     try { saved = localStorage.getItem(THEME_KEY); } catch (_) { /* ignore */ }
     if (!saved) setTheme(e.matches ? 'dark' : 'light', false);
   });
+
+  /* ---------- Language toggle ---------- */
+  const langBtns = [...document.querySelectorAll('#lang-toggle [data-lang]')];
+  const i18nText = [...document.querySelectorAll('[data-i18n]')].map((n) => [n, n.dataset.i18n, n.innerHTML]);
+  const i18nAria = [...document.querySelectorAll('[data-i18n-aria]')].map((n) => [n, n.dataset.i18nAria, n.getAttribute('aria-label')]);
+  const descMeta = document.querySelector('meta[name="description"]');
+  function setLang(l, save) {
+    lang = l === 'nl' ? 'nl' : 'en';
+    T = STR[lang];
+    const page = T.page || {};
+    document.documentElement.lang = lang;
+    document.title = T.title;
+    descMeta.content = T.description;
+    for (const [n, k, en] of i18nText) n.innerHTML = page[k] != null ? page[k] : en;
+    for (const [n, k, en] of i18nAria) n.setAttribute('aria-label', page[k] != null ? page[k] : en);
+    for (const b of langBtns) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+    makeFormatters();
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
+    if (state.slots.length) apply(state.slots); else tick();
+    if (save) try { localStorage.setItem(LANG_KEY, lang); } catch (_) { /* private mode */ }
+  }
+  for (const b of langBtns) b.addEventListener('click', () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang, true); });
+  if (lang !== 'en') setLang(lang, false);
 
   /* ---------- Boot ---------- */
   const cached = readCache();
