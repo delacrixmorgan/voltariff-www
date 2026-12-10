@@ -149,29 +149,39 @@
     <section class="about wrap" aria-labelledby="about-title">
       <h2 id="about-title" class="section-title" data-i18n="howItWorks">How it works</h2>
       <div class="about-grid">
-        <div>
-          <h3 data-i18n="aQuarterTitle">Every quarter-hour</h3>
-          <p data-i18n="aQuarterBody">Dynamic contracts follow the day-ahead power exchange. The price changes every 15 minutes, set by an auction the day before.</p>
+        <div class="about-col">
+          <div>
+            <h3 data-i18n="aSourceTitle">Where the data comes from</h3>
+            <p data-i18n="aSourceBody">Prices come straight from easyEnergy’s public price graph, fetched by your browser with no server in between. It refreshes every 30 minutes and keeps the last prices for offline use.</p>
+            <p class="endpoint"><code>price-graph.mijn.easyenergy.com/api/prices</code></p>
+            <p class="note" data-i18n="aSourceNote">This API is unofficial and undocumented, so it can change without notice.</p>
+          </div>
+          <div>
+            <h3 data-i18n="aQuarterTitle">Every quarter-hour</h3>
+            <p data-i18n="aQuarterBody">Dynamic contracts follow the day-ahead power exchange. The price changes every 15 minutes, set by an auction the day before.</p>
+          </div>
+          <div>
+            <h3 data-i18n="aTomorrowTitle">Tomorrow at ~14:00</h3>
+            <p data-i18n="aTomorrowBody">Tomorrow’s prices are usually published early afternoon, so you can plan about 12–36 hours ahead. Run the dishwasher or charge the car when it’s cheap.</p>
+          </div>
         </div>
-        <div>
-          <h3 data-i18n="aTomorrowTitle">Tomorrow at ~14:00</h3>
-          <p data-i18n="aTomorrowBody">Tomorrow’s prices are usually published early afternoon, so you can plan about 12–36 hours ahead. Run the dishwasher or charge the car when it’s cheap.</p>
-        </div>
-        <div>
-          <h3 data-i18n="aAllInTitle">All-in price per kWh</h3>
-          <p data-i18n="aAllInBody">Every price on this page is what you actually pay per kWh used, <strong>all incl. 21% VAT</strong>:</p>
-          <ul class="breakdown" id="breakdown" aria-live="off">
-            <li><span data-i18n="bdMarket">Market price</span><span id="bd-market">–</span></li>
-            <li><span data-i18n="bdTax">Energy tax</span><span id="bd-tax">–</span></li>
-            <li><span data-i18n="bdFee">Supplier surcharge</span><span id="bd-fee">–</span></li>
-            <li class="total"><span>All-in <span id="bd-when"></span></span><span id="bd-total">–</span></li>
-          </ul>
-          <p class="note" data-i18n="aAllInNote">Only the market price changes every quarter-hour. Energy tax and the surcharge are fixed per kWh.</p>
-        </div>
-        <div>
-          <h3 data-i18n="aFixedTitle">Fixed monthly costs</h3>
-          <p data-i18n="aFixedBody">Network costs and the supplier’s fixed delivery fee, minus the energy-tax credit (heffingskorting), are charged <strong>per day, whatever you use</strong>. They don’t change when you use electricity, so they aren’t part of the per-kWh price and don’t affect when it’s cheapest to switch things on. Check your contract for these amounts.</p>
-        </div>
+        <div class="about-col">
+          <div>
+            <h3 data-i18n="aAllInTitle">All-in price per kWh</h3>
+            <p data-i18n="aAllInBody">Every price on this page is what you actually pay per kWh used, <strong>all incl. 21% VAT</strong>:</p>
+            <ul class="breakdown" id="breakdown" aria-live="off">
+              <li><span data-i18n="bdMarket">Market price</span><span id="bd-market">–</span></li>
+              <li><span data-i18n="bdTax">Energy tax</span><span id="bd-tax">–</span></li>
+              <li><span data-i18n="bdFee">Supplier surcharge</span><span id="bd-fee">–</span></li>
+              <li class="total"><span>All-in <span id="bd-when"></span></span><span id="bd-total">–</span></li>
+            </ul>
+            <p class="note" data-i18n="aAllInNote">Only the market price changes every quarter-hour. Energy tax and the surcharge are fixed per kWh.</p>
+          </div>
+          <div>
+            <h3 data-i18n="aFixedTitle">Fixed monthly costs</h3>
+            <p data-i18n="aFixedBody">Network costs and the supplier’s fixed delivery fee, minus the energy-tax credit (heffingskorting), are charged <strong>per day, whatever you use</strong>. They don’t change when you use electricity, so they aren’t part of the per-kWh price and don’t affect when it’s cheapest to switch things on. Check your contract for these amounts.</p>
+          </div>
+          </div>
       </div>
     </section>
   </main>
