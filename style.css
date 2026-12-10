@@ -164,7 +164,7 @@ button { font: inherit; color: inherit; }
   position: absolute; left: 50%; width: 12px; margin-left: -6px; border-radius: 6px;
   min-height: 3px; background: var(--bar-avg); transition: opacity .2s, transform .2s;
 }
-.bar[data-tier="cheap"] .fill { background: var(--bar-cheap); box-shadow: inset 0 4px 0 var(--fg); }
+.bar[data-tier="cheap"] .fill { background: var(--bar-cheap); }
 .bar[data-tier="expensive"] .fill {
   background: repeating-linear-gradient(135deg, var(--bar-exp) 0 4px, color-mix(in srgb, var(--bar-exp) 70%, var(--bg)) 4px 7px);
   background-color: var(--bar-exp);
@@ -201,7 +201,7 @@ button { font: inherit; color: inherit; }
 .legend { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .9rem; color: var(--muted); }
 .legend li { display: inline-flex; align-items: center; gap: .45rem; }
 .sw { width: 12px; height: 1rem; border-radius: 4px; background: var(--bar-avg); }
-.sw[data-tier="cheap"] { background: var(--bar-cheap); box-shadow: inset 0 3px 0 var(--fg); }
+.sw[data-tier="cheap"] { background: var(--bar-cheap); }
 .sw[data-tier="expensive"] { background: repeating-linear-gradient(135deg, var(--bar-exp) 0 3px, color-mix(in srgb, var(--bar-exp) 70%, var(--bg)) 3px 5px); background-color: var(--bar-exp); }
 
 .table-wrap { margin-top: 1.25rem; }

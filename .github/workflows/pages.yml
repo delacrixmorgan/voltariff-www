@@ -27,7 +27,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp index.html style.css app.js favicon.svg .nojekyll _site/
+          cp index.html style.css app.js favicon.svg apple-touch-icon.png og-image.png sitemap.xml .nojekyll _site/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

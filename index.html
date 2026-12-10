@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Voltariff – easyEnergy dynamic electricity tariff (Netherlands), now and lowest</title>
-  <meta name="description" content="Live dynamic electricity tariff for easyEnergy in the Netherlands: the current all-in price per kWh, the cheapest upcoming quarter-hour, and a timeline for today and tomorrow.">
+  <title>easyEnergy dynamic electricity price today &amp; tomorrow – Voltariff</title>
+  <meta name="description" content="Live easyEnergy dynamic electricity price in the Netherlands: the all-in price per kWh right now, the cheapest upcoming quarter-hour, and every price for today and tomorrow.">
+  <link rel="canonical" href="https://delacrixmorgan.github.io/voltariff-www/">
   <meta name="theme-color" content="#f4f4ef">
   <meta name="color-scheme" content="light dark">
   <script>
@@ -17,9 +18,33 @@
     })();
   </script>
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Voltariff">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:url" content="https://delacrixmorgan.github.io/voltariff-www/">
   <meta property="og:title" content="Voltariff – when is electricity cheap?">
   <meta property="og:description" content="Live easyEnergy dynamic electricity tariff in the Netherlands: price now and the cheapest upcoming quarter-hour.">
+  <meta property="og:image" content="https://delacrixmorgan.github.io/voltariff-www/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Voltariff showing the electricity price now and the lowest upcoming price in cents per kWh">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Voltariff",
+    "url": "https://delacrixmorgan.github.io/voltariff-www/",
+    "description": "Live easyEnergy dynamic electricity price in the Netherlands: the all-in price per kWh right now, the cheapest upcoming quarter-hour, and every price for today and tomorrow.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    "image": "https://delacrixmorgan.github.io/voltariff-www/og-image.png"
+  }
+  </script>
   <link rel="preconnect" href="https://price-graph.mijn.easyenergy.com" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
@@ -46,7 +71,7 @@
       <h1 id="headline" class="headline reveal r1">
         Electricity is <span class="tag" id="headline-tier" data-tier="">…</span> right now.
       </h1>
-      <p class="lede reveal r2">Live <strong>dynamic electricity tariff</strong> for <strong>easyEnergy</strong> customers in the <strong>Netherlands</strong>. See today’s and tomorrow’s price per quarter-hour, and when power is cheapest.</p>
+      <p class="lede reveal r2">Live <strong>dynamic electricity tariff</strong> (<span lang="nl">dynamische stroomprijs</span>) for <strong>easyEnergy</strong> customers in the <strong>Netherlands</strong>. See today’s and tomorrow’s price per quarter-hour, and when power is cheapest.</p>
 
       <div class="stats" id="stats" aria-live="polite" aria-busy="true">
         <article class="stat stat-now reveal r2">
@@ -146,5 +171,7 @@
     <p><strong>Voltariff is unofficial</strong> and not affiliated with easyEnergy. Price data comes from easyEnergy’s public price graph and may change or be unavailable without notice. Not financial advice.</p>
     <p>Times in Europe/Amsterdam. <a href="https://github.com/delacrixmorgan/voltariff-www">Source on GitHub</a></p>
   </footer>
+  <script data-goatcounter="https://delacrixmorgan.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

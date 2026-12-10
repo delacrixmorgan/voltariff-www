@@ -106,7 +106,7 @@ The thresholds are shown in the legend, for example "Cheap (≤ 33 ct)". Because
 
 ### 6. Bars
 
-Bar height is proportional to the price, measured from zero. The vertical scale runs from `min(0, lowest price)` to `max(0, highest price)`, so negative prices are drawn below a zero baseline instead of being clipped. Cheap bars get a dark cap and expensive bars are striped, so the tiers don't depend on colour alone.
+Bar height is proportional to the price, measured from zero. The vertical scale runs from `min(0, lowest price)` to `max(0, highest price)`, so negative prices are drawn below a zero baseline instead of being clipped. Cheap bars are solid green, average bars solid grey, and expensive bars are striped.
 
 ### 7. Rounding
 
