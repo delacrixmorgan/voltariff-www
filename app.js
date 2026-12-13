@@ -569,7 +569,21 @@
     if (save) try { localStorage.setItem(THEME_KEY, t); } catch (_) { /* private mode */ }
   }
   setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
-  themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true));
+  // Circle reveal from the toggle button, via the View Transitions API. Falls back to an instant switch.
+  themeBtn.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    if (!document.startViewTransition || reduceMotion.matches) return setTheme(next, true);
+    const r = themeBtn.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(() => setTheme(next, true));
+    vt.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'cubic-bezier(.65, 0, .35, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(() => { /* transition skipped */ });
+  });
   systemDark.addEventListener('change', (e) => {
     let saved = null;
     try { saved = localStorage.getItem(THEME_KEY); } catch (_) { /* ignore */ }
