@@ -591,7 +591,8 @@
   });
 
   /* ---------- Language toggle ---------- */
-  const langBtns = [...document.querySelectorAll('#lang-toggle [data-lang]')];
+  const langToggle = $('lang-toggle');
+  const langBtns = [...langToggle.querySelectorAll('[data-lang]')];
   const i18nText = [...document.querySelectorAll('[data-i18n]')].map((n) => [n, n.dataset.i18n, n.innerHTML]);
   const i18nAria = [...document.querySelectorAll('[data-i18n-aria]')].map((n) => [n, n.dataset.i18nAria, n.getAttribute('aria-label')]);
   const descMeta = document.querySelector('meta[name="description"]');
@@ -604,13 +605,55 @@
     descMeta.content = T.description;
     for (const [n, k, en] of i18nText) n.innerHTML = page[k] != null ? page[k] : en;
     for (const [n, k, en] of i18nAria) n.setAttribute('aria-label', page[k] != null ? page[k] : en);
-    for (const b of langBtns) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+    markLang(lang);
     makeFormatters();
     setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
     if (state.slots.length) apply(state.slots); else tick();
     if (save) try { localStorage.setItem(LANG_KEY, lang); } catch (_) { /* private mode */ }
   }
-  for (const b of langBtns) b.addEventListener('click', () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang, true); });
+  function markLang(l) {
+    langToggle.dataset.lang = l;
+    for (const b of langBtns) b.setAttribute('aria-pressed', String(b.dataset.lang === l));
+  }
+
+  // Language switch: the visible text blurs out, swaps, then rises back in, staggered top to bottom.
+  // Off-screen text swaps silently. Reduced motion keeps a short plain cross-fade with no blur, movement or stagger.
+  const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'; // = --ease-out in style.css
+  const LANG_DYNAMIC = '#status, #now-when, #now-sub, #low-when, #low-sub, #card-day, #bd-when, .track .day, .track .placeholder';
+  let wantLang = lang, langOut = null, langIn = [];
+  function langTargets() {
+    const lift = (n) => { while (n.parentElement && getComputedStyle(n).display === 'inline') n = n.parentElement; return n; };
+    const set = new Set();
+    for (const [n] of i18nText) set.add(lift(n));
+    for (const n of document.querySelectorAll(LANG_DYNAMIC)) set.add(lift(n));
+    const nested = (n) => { for (let p = n.parentElement; p; p = p.parentElement) if (set.has(p)) return true; return false; };
+    return [...set].filter((n) => !nested(n))
+      .map((n) => [n, n.getBoundingClientRect()])
+      .filter(([, r]) => r.width > 1 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth)
+      .sort((a, b) => a[1].top - b[1].top || a[1].left - b[1].left)
+      .map(([n]) => n);
+  }
+  function switchLang(l) {
+    wantLang = l;
+    markLang(l); // the pill slides at once, the text follows
+    if (langOut) return; // already fading out: the swap picks up wantLang
+    const calm = reduceMotion.matches;
+    // A single keyframe fades out from wherever a running fade-in currently is, so rapid toggling never flickers.
+    langOut = langTargets().map((n) => n.animate([calm ? { opacity: 0 } : { opacity: 0, filter: 'blur(3px)' }], { duration: calm ? 100 : 140, easing: EASE_OUT, fill: 'forwards' }));
+    Promise.allSettled(langOut.map((a) => a.finished)).then(() => {
+      if (wantLang !== lang) setLang(wantLang, true);
+      for (const a of langIn) a.cancel();
+      langIn = langTargets().map((n, i) => n.animate(
+        calm
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [{ opacity: 0, filter: 'blur(4px)', transform: 'translateY(.4em)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+        { duration: calm ? 160 : 480, delay: calm ? 0 : Math.min(i * 28, 280), easing: EASE_OUT, fill: 'backwards' }
+      ));
+      for (const a of langOut) a.cancel();
+      langOut = null;
+    });
+  }
+  for (const b of langBtns) b.addEventListener('click', () => { if (b.dataset.lang !== wantLang) switchLang(b.dataset.lang); });
   if (lang !== 'en') setLang(lang, false);
 
   /* ---------- Boot ---------- */
