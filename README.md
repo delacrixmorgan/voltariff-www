@@ -118,6 +118,7 @@ Prices are stored at full API precision and only rounded for display:
 ### 8. Refreshing and offline use
 
 - The last good response is stored in `localStorage` and shown immediately on the next visit, marked as **Offline** until a fresh fetch succeeds.
+- A service worker (`sw.js`) keeps the page, styles, script and icons cached, so the app opens without a connection. It fetches them from the network first and only falls back to the cache when offline, so a new deploy shows up on the next load. It never caches the price API.
 - If a fetch fails, the cached data stays on screen with an **Offline** badge and the time it was fetched.
 - Data refreshes every 30 minutes, every 10 minutes after 13:00 while tomorrow is still missing, and every 2 minutes after an error. Refreshes pause while the tab is hidden and resume when it's visible again.
 - At midnight the window moves forward a day and the data is fetched again.
@@ -127,6 +128,10 @@ Prices are stored at full API precision and only rounded for display:
 - The API is undocumented and unofficial. If easyEnergy changes it, the site will show cached data until `normalise()` is updated.
 - Prices are easyEnergy's published prices. They may differ from your invoice if your contract has different terms or if tax rates change.
 - Tiers are relative to a two-day window, not to a long-term average. "Cheap" on an expensive day can still be expensive compared with last week.
+
+## Install as an app
+
+Voltariff is a Progressive Web App. In Chrome, Edge or Android, use **Install app** in the address bar or menu. On iPhone or iPad, use Share → **Add to Home Screen**. It then opens in its own window and works offline with the last prices it fetched.
 
 ## Accessibility
 

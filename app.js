@@ -665,4 +665,9 @@
   }
   load();
   scheduleTick();
+
+  /* ---------- Offline app shell ---------- */
+  if ('serviceWorker' in navigator) {
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* offline shell is optional */ }));
+  }
 })();
